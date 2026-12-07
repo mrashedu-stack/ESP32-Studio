@@ -9,7 +9,7 @@ the PC in a Python engine, and the board does the input/output: ADC, DAC, GPIO, 
 frequency counting and the RGB LED. The editor opens in your web browser (Chrome or Edge). Everything runs
 locally; nothing goes to the internet.
 
-It is the sister program of DAQ Studio (for NI myDAQ): same editor, same math/control/display blocks, and diagrams
+It is the sister program of [DAQ Studio](https://github.com/mrashedu-stack/DAQ-Studio) (for NI myDAQ): same editor, same math/control/display blocks, and diagrams
 look the same.
 
 **Download:** click the green **Code** button above → **Download ZIP**, unzip it anywhere, and double-click
