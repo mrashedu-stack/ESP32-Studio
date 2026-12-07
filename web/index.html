@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ESP32 Studio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23059669'/><rect x='9' y='9' width='14' height='14' rx='2' fill='none' stroke='white' stroke-width='2.4'/><path d='M13 5v4M19 5v4M13 23v4M19 23v4M5 13h4M5 19h4M23 13h4M23 19h4' stroke='white' stroke-width='2'/></svg>">
+</head>
+<body>
+<header id="toolbar">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" width="26" height="26"><rect width="32" height="32" rx="7" fill="#059669"/><rect x="9" y="9" width="14" height="14" rx="2" fill="none" stroke="white" stroke-width="2.4"/><path d="M13 5v4M19 5v4M13 23v4M19 23v4M5 13h4M5 19h4M23 13h4M23 19h4" stroke="white" stroke-width="2"/></svg>
+    <span>ESP32&nbsp;Studio</span>
+  </div>
+  <div class="tgroup">
+    <button id="btnNew" title="New diagram (Ctrl+N)">New</button>
+    <button id="btnOpen" title="Open an example or saved project (Ctrl+O)">Open</button>
+    <button id="btnSave" title="Save (Ctrl+S)">Save</button>
+    <button id="btnMore" title="More file options">⋯</button>
+  </div>
+  <div class="tgroup">
+    <button id="btnUndo" title="Undo (Ctrl+Z)">↶</button>
+    <button id="btnRedo" title="Redo (Ctrl+Y)">↷</button>
+    <button id="btnFit" title="Fit diagram to window (F)">⤢</button>
+  </div>
+  <div class="tgroup settings">
+    <label title="Control: one sample at a time - for LEDs, buttons, PWM, servos, sensors and feedback control (up to ~500 Hz).&#10;Stream: the ESP32 samples on its own timer - for scopes, filters, FFT (up to 10 kHz).">Mode
+      <select id="setMode"><option value="control">Control</option><option value="stream">Stream</option></select></label>
+    <label>Rate <input id="setRate" type="number" min="1" step="any"><span class="u">Hz</span></label>
+    <label id="frameWrap" title="Samples processed per frame (Stream mode). Blank = automatic (rate/20).">Frame <input id="setFrame" type="number" min="1" placeholder="auto"></label>
+    <label title="0 = run until you press Stop">Stop after <input id="setDur" type="number" min="0" step="any"><span class="u">s</span></label>
+  </div>
+  <div class="tgroup run">
+    <button id="btnRun" class="run" title="Run (Ctrl+Enter)">▶ Run</button>
+    <button id="btnStop" class="stop" title="Stop (Esc)" disabled>■ Stop</button>
+  </div>
+  <div id="runStatus" class="status idle">Ready</div>
+  <div class="spacer"></div>
+  <button id="devChip" class="chip" title="Connected ESP32 boards - click to manage">…</button>
+  <button id="btnHelp" title="Help and ESP32 pinout">?</button>
+</header>
+
+<div id="main">
+  <aside id="palette">
+    <input id="palSearch" placeholder="Search blocks…" autocomplete="off">
+    <div id="palList"></div>
+    <div class="palHint">Drag blocks onto the canvas, or double-click the canvas to search.</div>
+  </aside>
+
+  <section id="canvasWrap">
+    <svg id="canvas" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="gridSmall" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="0.5" cy="0.5" r="0.6" fill="#cbd5e1"/></pattern>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="context-stroke"/></marker>
+      </defs>
+      <rect id="bg" width="100%" height="100%" fill="#f8fafc"/>
+      <g id="viewport">
+        <rect id="grid" x="-20000" y="-20000" width="40000" height="40000" fill="url(#gridSmall)"/>
+        <g id="wires"></g>
+        <g id="blocks"></g>
+        <g id="overlay"></g>
+      </g>
+    </svg>
+    <div id="banner" class="hidden"></div>
+    <div id="empty" class="hidden">
+      <h2>Program your ESP32 with blocks</h2>
+      <p>Drag blocks from the left, connect outputs ▸ to inputs, then press <b>▶ Run</b>.</p>
+      <p><button id="emptyOpen">Open an example</button></p>
+    </div>
+    <div id="windows"></div>
+    <div id="quickAdd" class="hidden"><input placeholder="Add block…"><div class="qaList"></div></div>
+  </section>
+
+  <aside id="props">
+    <div id="propBody"></div>
+  </aside>
+</div>
+
+<footer id="logPanel">
+  <div class="logHead"><span>Messages</span><button id="btnClearLog" title="Clear">Clear</button><button id="btnLogs" title="Open the folder with recorded CSV files">Open logs folder</button></div>
+  <div id="log"></div>
+</footer>
+
+<div id="modal" class="hidden"><div class="modalBox"><div class="modalHead"><span id="modalTitle"></span><button id="modalClose">✕</button></div><div id="modalBody"></div></div></div>
+<div id="menu" class="hidden"></div>
+<input type="file" id="fileInput" accept=".json,application/json" class="hidden">
+<script src="app.js"></script>
+</body>
+</html>

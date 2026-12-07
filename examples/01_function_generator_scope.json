@@ -1,0 +1,206 @@
+{
+ "version": 1,
+ "name": "01 Function generator + oscilloscope",
+ "description": "The ESP32 as a function generator and oscilloscope: the DAC on GPIO25 makes the waveform and the ADC on GPIO34 measures it. Put a jumper wire from GPIO25 to GPIO34. Original ESP32 (or S2 with DAC GPIO17).",
+ "settings": {
+  "mode": "stream",
+  "rate": 10000,
+  "frame": 0,
+  "duration": 0
+ },
+ "blocks": [
+  {
+   "id": "b1",
+   "type": "Slider",
+   "x": 40,
+   "y": 60,
+   "params": {
+    "min": 5,
+    "max": 300,
+    "step": 1,
+    "value": 50
+   },
+   "label": "Frequency (Hz)"
+  },
+  {
+   "id": "b2",
+   "type": "SignalGenerator",
+   "x": 260,
+   "y": 60,
+   "params": {
+    "wave": "sine",
+    "amplitude": 1.2,
+    "offset": 1.6,
+    "frequency": 50
+   }
+  },
+  {
+   "id": "b3",
+   "type": "AnalogOutput",
+   "x": 440,
+   "y": 60,
+   "params": {
+    "pin": 25
+   }
+  },
+  {
+   "id": "b4",
+   "type": "AnalogInput",
+   "x": 40,
+   "y": 210,
+   "params": {
+    "pin": 34
+   }
+  },
+  {
+   "id": "b5",
+   "type": "Scope",
+   "x": 470,
+   "y": 190,
+   "params": {
+    "n": 2,
+    "span": 0.05,
+    "trigger": "rising",
+    "level": 1.6,
+    "names": "generator,GPIO34"
+   },
+   "label": "Oscilloscope"
+  },
+  {
+   "id": "b6",
+   "type": "SignalMeasure",
+   "x": 260,
+   "y": 290,
+   "params": {
+    "what": "frequency",
+    "window": 0.5
+   },
+   "label": "Frequency"
+  },
+  {
+   "id": "b7",
+   "type": "SignalMeasure",
+   "x": 260,
+   "y": 370,
+   "params": {
+    "what": "rms",
+    "window": 0.2
+   },
+   "label": "RMS"
+  },
+  {
+   "id": "b8",
+   "type": "Display",
+   "x": 440,
+   "y": 290,
+   "params": {
+    "unit": "Hz",
+    "decimals": 1
+   },
+   "label": "Measured frequency"
+  },
+  {
+   "id": "b9",
+   "type": "Display",
+   "x": 440,
+   "y": 370,
+   "params": {
+    "unit": "V"
+   },
+   "label": "Measured RMS"
+  },
+  {
+   "id": "b10",
+   "type": "Note",
+   "x": 40,
+   "y": 450,
+   "params": {
+    "text": "WIRING\njumper GPIO25 -> GPIO34\n\nThe ESP32 DAC is 8-bit (0-3.3 V) - zoom in on the scope to see the steps.\nTry: change the waveform while running."
+   },
+   "w": 330,
+   "h": 110
+  }
+ ],
+ "wires": [
+  {
+   "from": [
+    "b1",
+    0
+   ],
+   "to": [
+    "b2",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b2",
+    0
+   ],
+   "to": [
+    "b3",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b2",
+    0
+   ],
+   "to": [
+    "b5",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b4",
+    0
+   ],
+   "to": [
+    "b5",
+    1
+   ]
+  },
+  {
+   "from": [
+    "b4",
+    0
+   ],
+   "to": [
+    "b6",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b4",
+    0
+   ],
+   "to": [
+    "b7",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b6",
+    0
+   ],
+   "to": [
+    "b8",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b7",
+    0
+   ],
+   "to": [
+    "b9",
+    0
+   ]
+  }
+ ]
+}

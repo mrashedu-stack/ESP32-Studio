@@ -1,0 +1,236 @@
+{
+ "version": 1,
+ "name": "09 Ultrasonic parking sensor",
+ "description": "An HC-SR04 measures distance. The closer the object, the faster the LED blinks; under 10 cm it stays on.",
+ "settings": {
+  "mode": "control",
+  "rate": 50,
+  "frame": 0,
+  "duration": 0
+ },
+ "blocks": [
+  {
+   "id": "b1",
+   "type": "Ultrasonic",
+   "x": 40,
+   "y": 80,
+   "params": {
+    "pin": 5,
+    "echo": 14
+   }
+  },
+  {
+   "id": "b2",
+   "type": "Display",
+   "x": 260,
+   "y": 20,
+   "params": {
+    "unit": "cm",
+    "decimals": 1
+   },
+   "label": "Distance"
+  },
+  {
+   "id": "b3",
+   "type": "Gauge",
+   "x": 260,
+   "y": 100,
+   "params": {
+    "min": 0,
+    "max": 100,
+    "unit": "cm"
+   },
+   "label": "Distance"
+  },
+  {
+   "id": "b4",
+   "type": "Expression",
+   "x": 260,
+   "y": 200,
+   "params": {
+    "expr": "clip(60/max(u1, 1), 0.5, 12)",
+    "n": 1
+   },
+   "label": "blink rate (Hz)"
+  },
+  {
+   "id": "b5",
+   "type": "SignalGenerator",
+   "x": 450,
+   "y": 200,
+   "params": {
+    "wave": "pulse",
+    "amplitude": 1,
+    "frequency": 1,
+    "duty": 50
+   },
+   "label": "Blinker"
+  },
+  {
+   "id": "b6",
+   "type": "Compare",
+   "x": 450,
+   "y": 290,
+   "params": {
+    "op": "<",
+    "value": 10
+   },
+   "label": "closer than 10 cm"
+  },
+  {
+   "id": "b7",
+   "type": "Logic",
+   "x": 620,
+   "y": 240,
+   "params": {
+    "op": "OR"
+   },
+   "label": "OR"
+  },
+  {
+   "id": "b8",
+   "type": "DigitalOutput",
+   "x": 760,
+   "y": 220,
+   "params": {
+    "pin": 2
+   },
+   "label": "Warning LED"
+  },
+  {
+   "id": "b9",
+   "type": "LED",
+   "x": 760,
+   "y": 300,
+   "params": {
+    "color": "#ef4444"
+   },
+   "label": "Warning"
+  },
+  {
+   "id": "b10",
+   "type": "Scope",
+   "x": 470,
+   "y": 20,
+   "params": {
+    "n": 1,
+    "span": 20,
+    "names": "cm"
+   },
+   "label": "Distance"
+  },
+  {
+   "id": "b11",
+   "type": "Note",
+   "x": 40,
+   "y": 300,
+   "params": {
+    "text": "WIRING (HC-SR04)\nVCC -> 5V (VIN), GND -> GND\nTrig -> GPIO5\nEcho -> 1k -> GPIO14, and GPIO14 -> 2k -> GND\n(Echo is a 5 V signal: the divider protects the ESP32)"
+   },
+   "w": 360,
+   "h": 120
+  }
+ ],
+ "wires": [
+  {
+   "from": [
+    "b1",
+    0
+   ],
+   "to": [
+    "b2",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b1",
+    0
+   ],
+   "to": [
+    "b3",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b1",
+    0
+   ],
+   "to": [
+    "b4",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b4",
+    0
+   ],
+   "to": [
+    "b5",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b1",
+    0
+   ],
+   "to": [
+    "b6",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b5",
+    0
+   ],
+   "to": [
+    "b7",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b6",
+    0
+   ],
+   "to": [
+    "b7",
+    1
+   ]
+  },
+  {
+   "from": [
+    "b7",
+    0
+   ],
+   "to": [
+    "b8",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b7",
+    0
+   ],
+   "to": [
+    "b9",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b1",
+    0
+   ],
+   "to": [
+    "b10",
+    0
+   ]
+  }
+ ]
+}

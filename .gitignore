@@ -1,0 +1,12 @@
+# Created on each PC by start.bat (portable Python + packages)
+runtime/
+.venv/
+# Personal diagrams and recordings
+projects/*
+!projects/.gitkeep
+logs/*
+!logs/.gitkeep
+# Python / build artefacts
+__pycache__/
+*.pyc
+tests/mock/fw_mock_v*

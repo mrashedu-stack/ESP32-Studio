@@ -1,0 +1,112 @@
+{
+ "version": 1,
+ "name": "12 Spectrum analyzer",
+ "description": "Generates a 500 Hz square wave on the DAC (GPIO25) and analyzes GPIO34 with an FFT - you can see the odd harmonics (1.5, 2.5, 3.5 kHz...). Jumper GPIO25 -> GPIO34. Then try a sine or triangle.",
+ "settings": {
+  "mode": "stream",
+  "rate": 10000,
+  "frame": 0,
+  "duration": 0
+ },
+ "blocks": [
+  {
+   "id": "b1",
+   "type": "SignalGenerator",
+   "x": 40,
+   "y": 60,
+   "params": {
+    "wave": "square",
+    "amplitude": 1.2,
+    "offset": 1.6,
+    "frequency": 500
+   }
+  },
+  {
+   "id": "b2",
+   "type": "AnalogOutput",
+   "x": 260,
+   "y": 40,
+   "params": {
+    "pin": 25
+   }
+  },
+  {
+   "id": "b3",
+   "type": "AnalogInput",
+   "x": 40,
+   "y": 200,
+   "params": {
+    "pin": 34
+   }
+  },
+  {
+   "id": "b4",
+   "type": "Spectrum",
+   "x": 260,
+   "y": 200,
+   "params": {
+    "nfft": "4096",
+    "scale": "dB",
+    "fmax": 5000,
+    "avg": 4
+   },
+   "label": "Spectrum"
+  },
+  {
+   "id": "b5",
+   "type": "Scope",
+   "x": 260,
+   "y": 290,
+   "params": {
+    "n": 1,
+    "span": 0.01,
+    "trigger": "rising",
+    "level": 1.6
+   },
+   "label": "Time signal"
+  },
+  {
+   "id": "b6",
+   "type": "Note",
+   "x": 440,
+   "y": 40,
+   "params": {
+    "text": "WIRING\njumper GPIO25 -> GPIO34\n\nOr measure any 0-3.3 V signal on GPIO34\n(e.g. a microphone module's analog output)."
+   },
+   "w": 300,
+   "h": 100
+  }
+ ],
+ "wires": [
+  {
+   "from": [
+    "b1",
+    0
+   ],
+   "to": [
+    "b2",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b3",
+    0
+   ],
+   "to": [
+    "b4",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b3",
+    0
+   ],
+   "to": [
+    "b5",
+    0
+   ]
+  }
+ ]
+}

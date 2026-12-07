@@ -1,0 +1,226 @@
+{
+ "version": 1,
+ "name": "16 Automatic night light",
+ "description": "A light-dependent resistor (LDR) on GPIO34 measures brightness. When it gets dark the LED turns on; a relay block with hysteresis stops it from flickering at the threshold.",
+ "settings": {
+  "mode": "control",
+  "rate": 20,
+  "frame": 0,
+  "duration": 0
+ },
+ "blocks": [
+  {
+   "id": "b1",
+   "type": "AnalogInput",
+   "x": 40,
+   "y": 60,
+   "params": {
+    "pin": 34
+   },
+   "label": "Light sensor"
+  },
+  {
+   "id": "b2",
+   "type": "MovingAverage",
+   "x": 220,
+   "y": 60,
+   "params": {
+    "n": 10
+   },
+   "label": "Smoothing"
+  },
+  {
+   "id": "b3",
+   "type": "Slider",
+   "x": 40,
+   "y": 180,
+   "params": {
+    "min": 0,
+    "max": 3.3,
+    "step": 0.05,
+    "value": 1.0
+   },
+   "label": "Dark below (V)"
+  },
+  {
+   "id": "b4",
+   "type": "Sum",
+   "x": 400,
+   "y": 120,
+   "params": {
+    "signs": "+-"
+   },
+   "label": "threshold - light"
+  },
+  {
+   "id": "b5",
+   "type": "Relay",
+   "x": 520,
+   "y": 120,
+   "params": {
+    "on_level": 0.1,
+    "off_level": -0.1,
+    "on_value": 1,
+    "off_value": 0
+   },
+   "label": "Hysteresis +/-0.1 V"
+  },
+  {
+   "id": "b6",
+   "type": "DigitalOutput",
+   "x": 700,
+   "y": 90,
+   "params": {
+    "pin": 2
+   },
+   "label": "Lamp (on-board LED)"
+  },
+  {
+   "id": "b7",
+   "type": "LED",
+   "x": 700,
+   "y": 170,
+   "params": {
+    "color": "#facc15"
+   },
+   "label": "Lamp on"
+  },
+  {
+   "id": "b8",
+   "type": "Gauge",
+   "x": 400,
+   "y": 20,
+   "params": {
+    "min": 0,
+    "max": 3.3,
+    "unit": "V"
+   },
+   "label": "Light level"
+  },
+  {
+   "id": "b9",
+   "type": "Scope",
+   "x": 700,
+   "y": 260,
+   "params": {
+    "n": 3,
+    "span": 30,
+    "names": "light,threshold,lamp"
+   },
+   "label": "Light"
+  },
+  {
+   "id": "b10",
+   "type": "Note",
+   "x": 40,
+   "y": 300,
+   "params": {
+    "text": "WIRING\n3V3 -> LDR -> GPIO34 -> 10 kOhm -> GND\n(more light = higher voltage)\n\nCover the LDR with your hand to make it 'night'."
+   },
+   "w": 420,
+   "h": 110
+  }
+ ],
+ "wires": [
+  {
+   "from": [
+    "b1",
+    0
+   ],
+   "to": [
+    "b2",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b2",
+    0
+   ],
+   "to": [
+    "b8",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b3",
+    0
+   ],
+   "to": [
+    "b4",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b2",
+    0
+   ],
+   "to": [
+    "b4",
+    1
+   ]
+  },
+  {
+   "from": [
+    "b4",
+    0
+   ],
+   "to": [
+    "b5",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b5",
+    0
+   ],
+   "to": [
+    "b6",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b5",
+    0
+   ],
+   "to": [
+    "b7",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b2",
+    0
+   ],
+   "to": [
+    "b9",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b3",
+    0
+   ],
+   "to": [
+    "b9",
+    1
+   ]
+  },
+  {
+   "from": [
+    "b5",
+    0
+   ],
+   "to": [
+    "b9",
+    2
+   ]
+  }
+ ]
+}

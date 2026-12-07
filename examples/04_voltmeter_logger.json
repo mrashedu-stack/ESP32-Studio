@@ -1,0 +1,142 @@
+{
+ "version": 1,
+ "name": "04 Voltmeter and data logger",
+ "description": "Measures a potentiometer on GPIO34, smooths it, shows it on a display, bar gauge and scope, and records it to a CSV file in the logs folder.",
+ "settings": {
+  "mode": "control",
+  "rate": 50,
+  "frame": 0,
+  "duration": 0
+ },
+ "blocks": [
+  {
+   "id": "b1",
+   "type": "AnalogInput",
+   "x": 40,
+   "y": 80,
+   "params": {
+    "pin": 34
+   }
+  },
+  {
+   "id": "b2",
+   "type": "MovingAverage",
+   "x": 220,
+   "y": 80,
+   "params": {
+    "n": 10
+   },
+   "label": "Smoothing"
+  },
+  {
+   "id": "b3",
+   "type": "Display",
+   "x": 420,
+   "y": 20,
+   "params": {
+    "unit": "V",
+    "decimals": 3
+   },
+   "label": "Voltage"
+  },
+  {
+   "id": "b4",
+   "type": "Gauge",
+   "x": 420,
+   "y": 100,
+   "params": {
+    "min": 0,
+    "max": 3.3,
+    "unit": "V"
+   },
+   "label": "Level"
+  },
+  {
+   "id": "b5",
+   "type": "Scope",
+   "x": 420,
+   "y": 190,
+   "params": {
+    "n": 1,
+    "span": 10,
+    "names": "GPIO34 (V)"
+   },
+   "label": "History"
+  },
+  {
+   "id": "b6",
+   "type": "ToFile",
+   "x": 420,
+   "y": 270,
+   "params": {
+    "n": 1,
+    "filename": "voltage.csv",
+    "every": 5
+   },
+   "label": "Recorder"
+  },
+  {
+   "id": "b7",
+   "type": "Note",
+   "x": 40,
+   "y": 200,
+   "params": {
+    "text": "WIRING (10k potentiometer)\nouter legs -> 3V3 and GND\nmiddle leg (wiper) -> GPIO34\n\nNever connect more than 3.3 V to an ESP32 pin.\nCSV files go to the 'logs' folder."
+   },
+   "w": 330,
+   "h": 130
+  }
+ ],
+ "wires": [
+  {
+   "from": [
+    "b1",
+    0
+   ],
+   "to": [
+    "b2",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b2",
+    0
+   ],
+   "to": [
+    "b3",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b2",
+    0
+   ],
+   "to": [
+    "b4",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b2",
+    0
+   ],
+   "to": [
+    "b5",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b2",
+    0
+   ],
+   "to": [
+    "b6",
+    0
+   ]
+  }
+ ]
+}

@@ -1,0 +1,165 @@
+{
+ "version": 1,
+ "name": "11 PID control of an RC circuit",
+ "description": "Closed-loop control: the PID sets the PWM duty so the capacitor voltage (GPIO32) follows the setpoint slider. Same RC circuit as example 10. Tune Kp/Ki/Kd live.",
+ "settings": {
+  "mode": "control",
+  "rate": 200,
+  "frame": 0,
+  "duration": 0
+ },
+ "blocks": [
+  {
+   "id": "b1",
+   "type": "Slider",
+   "x": 40,
+   "y": 60,
+   "params": {
+    "min": 0,
+    "max": 3,
+    "step": 0.05,
+    "value": 1.5
+   },
+   "label": "Setpoint (V)"
+  },
+  {
+   "id": "b2",
+   "type": "PID",
+   "x": 280,
+   "y": 80,
+   "params": {
+    "kp": 0.5,
+    "ki": 6,
+    "kd": 0,
+    "tf": 0.01,
+    "umin": 0,
+    "umax": 1
+   }
+  },
+  {
+   "id": "b3",
+   "type": "PWMOutput",
+   "x": 480,
+   "y": 80,
+   "params": {
+    "pin": 23,
+    "frequency": 20000
+   }
+  },
+  {
+   "id": "b4",
+   "type": "AnalogInput",
+   "x": 40,
+   "y": 200,
+   "params": {
+    "pin": 32
+   },
+   "label": "Capacitor voltage"
+  },
+  {
+   "id": "b5",
+   "type": "Scope",
+   "x": 500,
+   "y": 200,
+   "params": {
+    "n": 3,
+    "span": 5,
+    "names": "setpoint,measured,duty"
+   },
+   "label": "Control loop"
+  },
+  {
+   "id": "b6",
+   "type": "Display",
+   "x": 280,
+   "y": 330,
+   "params": {
+    "unit": "V"
+   },
+   "label": "Measured"
+  },
+  {
+   "id": "b7",
+   "type": "Note",
+   "x": 40,
+   "y": 430,
+   "params": {
+    "text": "Same circuit as example 10 (GPIO23 -> 10k -> 10uF to GND, capacitor -> GPIO32).\n\nTry: Ki = 0 (steady-state error), Kp = 3 (fast, PWM saturates), setpoint 3.2 V (can't reach - watch anti-windup)."
+   },
+   "w": 460,
+   "h": 100
+  }
+ ],
+ "wires": [
+  {
+   "from": [
+    "b1",
+    0
+   ],
+   "to": [
+    "b2",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b4",
+    0
+   ],
+   "to": [
+    "b2",
+    1
+   ]
+  },
+  {
+   "from": [
+    "b2",
+    0
+   ],
+   "to": [
+    "b3",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b1",
+    0
+   ],
+   "to": [
+    "b5",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b4",
+    0
+   ],
+   "to": [
+    "b5",
+    1
+   ]
+  },
+  {
+   "from": [
+    "b2",
+    0
+   ],
+   "to": [
+    "b5",
+    2
+   ]
+  },
+  {
+   "from": [
+    "b4",
+    0
+   ],
+   "to": [
+    "b6",
+    0
+   ]
+  }
+ ]
+}

@@ -1,0 +1,136 @@
+{
+ "version": 1,
+ "name": "18 Simulated plant + PID (no hardware)",
+ "description": "Pure software feedback loop: a second-order plant 1/(s^2 + 0.6 s + 1) under PID control with a step setpoint. Tune the gains live and watch overshoot and settling change.",
+ "settings": {
+  "mode": "control",
+  "rate": 200,
+  "frame": 0,
+  "duration": 0
+ },
+ "blocks": [
+  {
+   "id": "b1",
+   "type": "SignalGenerator",
+   "x": 40,
+   "y": 60,
+   "params": {
+    "wave": "square",
+    "amplitude": 0.5,
+    "offset": 0.5,
+    "frequency": 0.05
+   },
+   "label": "Setpoint"
+  },
+  {
+   "id": "b2",
+   "type": "PID",
+   "x": 240,
+   "y": 70,
+   "params": {
+    "kp": 3,
+    "ki": 1.5,
+    "kd": 1,
+    "tf": 0.05,
+    "umin": -10,
+    "umax": 10
+   }
+  },
+  {
+   "id": "b3",
+   "type": "TransferFunction",
+   "x": 420,
+   "y": 70,
+   "params": {
+    "num": "1",
+    "den": "1 0.6 1"
+   },
+   "label": "Plant"
+  },
+  {
+   "id": "b4",
+   "type": "Scope",
+   "x": 640,
+   "y": 70,
+   "params": {
+    "n": 3,
+    "span": 20,
+    "names": "setpoint,output,control"
+   },
+   "label": "Response"
+  },
+  {
+   "id": "b5",
+   "type": "Note",
+   "x": 40,
+   "y": 220,
+   "params": {
+    "text": "No board needed. The feedback wire from the plant output back into the PID is allowed because the Transfer Function has internal state (it breaks the loop).\n\nTry Kd = 0, or Kp = 10."
+   },
+   "w": 380,
+   "h": 110
+  }
+ ],
+ "wires": [
+  {
+   "from": [
+    "b1",
+    0
+   ],
+   "to": [
+    "b2",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b2",
+    0
+   ],
+   "to": [
+    "b3",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b3",
+    0
+   ],
+   "to": [
+    "b2",
+    1
+   ]
+  },
+  {
+   "from": [
+    "b1",
+    0
+   ],
+   "to": [
+    "b4",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b3",
+    0
+   ],
+   "to": [
+    "b4",
+    1
+   ]
+  },
+  {
+   "from": [
+    "b2",
+    0
+   ],
+   "to": [
+    "b4",
+    2
+   ]
+  }
+ ]
+}

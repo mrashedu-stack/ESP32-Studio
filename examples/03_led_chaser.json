@@ -1,0 +1,99 @@
+{
+ "version": 1,
+ "name": "03 LED chaser (Knight Rider)",
+ "description": "8 LEDs light up one after another and bounce back. Each LED with a 330 ohm resistor from a GPIO pin to GND.",
+ "settings": {
+  "mode": "control",
+  "rate": 100,
+  "frame": 0,
+  "duration": 0
+ },
+ "blocks": [
+  {
+   "id": "b1",
+   "type": "Counter",
+   "x": 60,
+   "y": 80,
+   "params": {
+    "rate": 8,
+    "modulo": 8,
+    "mode": "bounce"
+   },
+   "label": "Position 0..7"
+  },
+  {
+   "id": "b2",
+   "type": "Expression",
+   "x": 240,
+   "y": 80,
+   "params": {
+    "expr": "2**u1",
+    "n": 1
+   },
+   "label": "one-hot: 2^n"
+  },
+  {
+   "id": "b3",
+   "type": "DigitalPortOut",
+   "x": 420,
+   "y": 80,
+   "params": {
+    "pins": "16,17,18,19,21,22,23,13"
+   }
+  },
+  {
+   "id": "b4",
+   "type": "Display",
+   "x": 420,
+   "y": 180,
+   "params": {
+    "unit": "",
+    "decimals": 0
+   },
+   "label": "Position"
+  },
+  {
+   "id": "b5",
+   "type": "Note",
+   "x": 40,
+   "y": 260,
+   "params": {
+    "text": "WIRING (8 times)\nGPIO16, 17, 18, 19, 21, 22, 23, 13 -> 330 ohm -> LED long leg; LED short leg -> GND\n\nTry: Counter direction 'up', change 'Counts per second' live,\nor change the Expression to 255 - 2**u1."
+   },
+   "w": 470,
+   "h": 120
+  }
+ ],
+ "wires": [
+  {
+   "from": [
+    "b1",
+    0
+   ],
+   "to": [
+    "b2",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b2",
+    0
+   ],
+   "to": [
+    "b3",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b1",
+    0
+   ],
+   "to": [
+    "b4",
+    0
+   ]
+  }
+ ]
+}

@@ -1,0 +1,163 @@
+{
+ "version": 1,
+ "name": "05 PWM LED dimmer and breathing light",
+ "description": "Hardware PWM dims the on-board LED (GPIO2). Use the slider for brightness, or flip the switch for a 'breathing' effect. Brightness looks nicer with a gamma curve (u^2.2).",
+ "settings": {
+  "mode": "control",
+  "rate": 50,
+  "frame": 0,
+  "duration": 0
+ },
+ "blocks": [
+  {
+   "id": "b1",
+   "type": "Slider",
+   "x": 40,
+   "y": 40,
+   "params": {
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "value": 0.3
+   },
+   "label": "Brightness"
+  },
+  {
+   "id": "b2",
+   "type": "SignalGenerator",
+   "x": 40,
+   "y": 140,
+   "params": {
+    "wave": "sine",
+    "amplitude": 0.5,
+    "offset": 0.5,
+    "frequency": 0.4
+   },
+   "label": "Breathing"
+  },
+  {
+   "id": "b3",
+   "type": "Toggle",
+   "x": 40,
+   "y": 240,
+   "params": {},
+   "label": "Breathe mode"
+  },
+  {
+   "id": "b4",
+   "type": "Switch",
+   "x": 270,
+   "y": 120,
+   "params": {
+    "threshold": 0.5
+   }
+  },
+  {
+   "id": "b5",
+   "type": "Expression",
+   "x": 400,
+   "y": 120,
+   "params": {
+    "expr": "u1**2.2",
+    "n": 1
+   },
+   "label": "gamma"
+  },
+  {
+   "id": "b6",
+   "type": "PWMOutput",
+   "x": 560,
+   "y": 110,
+   "params": {
+    "pin": 2,
+    "frequency": 1000
+   },
+   "label": "LED PWM"
+  },
+  {
+   "id": "b7",
+   "type": "Gauge",
+   "x": 560,
+   "y": 210,
+   "params": {
+    "min": 0,
+    "max": 1,
+    "unit": ""
+   },
+   "label": "Duty cycle"
+  },
+  {
+   "id": "b8",
+   "type": "Note",
+   "x": 270,
+   "y": 320,
+   "params": {
+    "text": "No wiring for the on-board LED (GPIO2).\nExternal LED: GPIO -> 330 ohm -> LED -> GND.\nMotor: GPIO -> 1k -> transistor/MOSFET or a motor driver (never directly!)."
+   },
+   "w": 400,
+   "h": 100
+  }
+ ],
+ "wires": [
+  {
+   "from": [
+    "b2",
+    0
+   ],
+   "to": [
+    "b4",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b3",
+    0
+   ],
+   "to": [
+    "b4",
+    1
+   ]
+  },
+  {
+   "from": [
+    "b1",
+    0
+   ],
+   "to": [
+    "b4",
+    2
+   ]
+  },
+  {
+   "from": [
+    "b4",
+    0
+   ],
+   "to": [
+    "b5",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b5",
+    0
+   ],
+   "to": [
+    "b6",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b5",
+    0
+   ],
+   "to": [
+    "b7",
+    0
+   ]
+  }
+ ]
+}

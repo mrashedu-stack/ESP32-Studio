@@ -1,0 +1,140 @@
+{
+ "version": 1,
+ "name": "07 Servo control",
+ "description": "Moves a hobby servo on GPIO13 with a slider, or sweeps it automatically when the switch is on.",
+ "settings": {
+  "mode": "control",
+  "rate": 50,
+  "frame": 0,
+  "duration": 0
+ },
+ "blocks": [
+  {
+   "id": "b1",
+   "type": "Slider",
+   "x": 40,
+   "y": 40,
+   "params": {
+    "min": 0,
+    "max": 180,
+    "step": 1,
+    "value": 90
+   },
+   "label": "Angle (deg)"
+  },
+  {
+   "id": "b2",
+   "type": "SignalGenerator",
+   "x": 40,
+   "y": 140,
+   "params": {
+    "wave": "triangle",
+    "amplitude": 90,
+    "offset": 90,
+    "frequency": 0.2
+   },
+   "label": "Sweep"
+  },
+  {
+   "id": "b3",
+   "type": "Toggle",
+   "x": 40,
+   "y": 240,
+   "params": {},
+   "label": "Auto sweep"
+  },
+  {
+   "id": "b4",
+   "type": "Switch",
+   "x": 270,
+   "y": 120,
+   "params": {
+    "threshold": 0.5
+   }
+  },
+  {
+   "id": "b5",
+   "type": "ServoOutput",
+   "x": 430,
+   "y": 110,
+   "params": {
+    "pin": 13
+   }
+  },
+  {
+   "id": "b6",
+   "type": "Gauge",
+   "x": 430,
+   "y": 210,
+   "params": {
+    "min": 0,
+    "max": 180,
+    "unit": "deg"
+   },
+   "label": "Angle"
+  },
+  {
+   "id": "b7",
+   "type": "Note",
+   "x": 270,
+   "y": 320,
+   "params": {
+    "text": "WIRING (SG90 / MG90)\norange/yellow (signal) -> GPIO13\nred -> 5V (VIN)   brown -> GND\nBig servos need their own 5-6 V supply (join the GNDs)."
+   },
+   "w": 380,
+   "h": 100
+  }
+ ],
+ "wires": [
+  {
+   "from": [
+    "b2",
+    0
+   ],
+   "to": [
+    "b4",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b3",
+    0
+   ],
+   "to": [
+    "b4",
+    1
+   ]
+  },
+  {
+   "from": [
+    "b1",
+    0
+   ],
+   "to": [
+    "b4",
+    2
+   ]
+  },
+  {
+   "from": [
+    "b4",
+    0
+   ],
+   "to": [
+    "b5",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b4",
+    0
+   ],
+   "to": [
+    "b6",
+    0
+   ]
+  }
+ ]
+}

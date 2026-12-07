@@ -1,0 +1,204 @@
+{
+ "version": 1,
+ "name": "13 Digital filtering of a measured signal",
+ "description": "The DAC outputs a 3 Hz signal with noise and 50 Hz hum added; the ADC measures it and a 4th-order Butterworth low-pass recovers the clean signal. Change the cutoff or order live.",
+ "settings": {
+  "mode": "stream",
+  "rate": 2000,
+  "frame": 0,
+  "duration": 0
+ },
+ "blocks": [
+  {
+   "id": "b1",
+   "type": "SignalGenerator",
+   "x": 40,
+   "y": 30,
+   "params": {
+    "wave": "sine",
+    "amplitude": 0.6,
+    "offset": 1.6,
+    "frequency": 3
+   },
+   "label": "3 Hz signal"
+  },
+  {
+   "id": "b2",
+   "type": "SignalGenerator",
+   "x": 40,
+   "y": 120,
+   "params": {
+    "wave": "sine",
+    "amplitude": 0.25,
+    "frequency": 50
+   },
+   "label": "50 Hz hum"
+  },
+  {
+   "id": "b3",
+   "type": "Noise",
+   "x": 40,
+   "y": 210,
+   "params": {
+    "amplitude": 0.15
+   }
+  },
+  {
+   "id": "b4",
+   "type": "Sum",
+   "x": 240,
+   "y": 110,
+   "params": {
+    "signs": "+++"
+   },
+   "label": "mix"
+  },
+  {
+   "id": "b5",
+   "type": "AnalogOutput",
+   "x": 360,
+   "y": 30,
+   "params": {
+    "pin": 25
+   }
+  },
+  {
+   "id": "b6",
+   "type": "AnalogInput",
+   "x": 360,
+   "y": 180,
+   "params": {
+    "pin": 34
+   }
+  },
+  {
+   "id": "b7",
+   "type": "Filter",
+   "x": 520,
+   "y": 180,
+   "params": {
+    "type": "lowpass",
+    "order": 4,
+    "f1": 10
+   },
+   "label": "Low-pass 10 Hz"
+  },
+  {
+   "id": "b8",
+   "type": "Scope",
+   "x": 700,
+   "y": 60,
+   "params": {
+    "n": 2,
+    "span": 1,
+    "names": "measured,filtered"
+   },
+   "label": "Measured vs filtered"
+  },
+  {
+   "id": "b9",
+   "type": "Spectrum",
+   "x": 700,
+   "y": 200,
+   "params": {
+    "nfft": "2048",
+    "avg": 8,
+    "fmax": 200
+   },
+   "label": "Spectrum of measured"
+  },
+  {
+   "id": "b10",
+   "type": "Note",
+   "x": 40,
+   "y": 320,
+   "params": {
+    "text": "WIRING\njumper GPIO25 -> GPIO34\n\nTry: filter type 'bandstop' with f1 45, f2 55 Hz to remove only the hum."
+   },
+   "w": 380,
+   "h": 90
+  }
+ ],
+ "wires": [
+  {
+   "from": [
+    "b1",
+    0
+   ],
+   "to": [
+    "b4",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b2",
+    0
+   ],
+   "to": [
+    "b4",
+    1
+   ]
+  },
+  {
+   "from": [
+    "b3",
+    0
+   ],
+   "to": [
+    "b4",
+    2
+   ]
+  },
+  {
+   "from": [
+    "b4",
+    0
+   ],
+   "to": [
+    "b5",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b6",
+    0
+   ],
+   "to": [
+    "b7",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b6",
+    0
+   ],
+   "to": [
+    "b8",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b7",
+    0
+   ],
+   "to": [
+    "b8",
+    1
+   ]
+  },
+  {
+   "from": [
+    "b6",
+    0
+   ],
+   "to": [
+    "b9",
+    0
+   ]
+  }
+ ]
+}

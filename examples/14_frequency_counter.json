@@ -1,0 +1,162 @@
+{
+ "version": 1,
+ "name": "14 Frequency counter",
+ "description": "A PWM signal on GPIO18 (frequency from the slider) is measured by the frequency counter on GPIO19 (jumper GPIO18 -> GPIO19). Replace the jumper with a hall sensor or encoder to build a tachometer.",
+ "settings": {
+  "mode": "control",
+  "rate": 50,
+  "frame": 0,
+  "duration": 0
+ },
+ "blocks": [
+  {
+   "id": "b1",
+   "type": "Slider",
+   "x": 40,
+   "y": 60,
+   "params": {
+    "min": 1,
+    "max": 5000,
+    "step": 1,
+    "value": 440
+   },
+   "label": "Frequency (Hz)"
+  },
+  {
+   "id": "b2",
+   "type": "Constant",
+   "x": 40,
+   "y": 160,
+   "params": {
+    "value": 0.5
+   },
+   "label": "50% duty"
+  },
+  {
+   "id": "b3",
+   "type": "PWMOutput",
+   "x": 260,
+   "y": 80,
+   "params": {
+    "pin": 18,
+    "frequency": 440
+   }
+  },
+  {
+   "id": "b4",
+   "type": "FrequencyCounter",
+   "x": 40,
+   "y": 260,
+   "params": {
+    "pin": 19
+   }
+  },
+  {
+   "id": "b5",
+   "type": "Display",
+   "x": 260,
+   "y": 230,
+   "params": {
+    "unit": "Hz",
+    "decimals": 1
+   },
+   "label": "Measured"
+  },
+  {
+   "id": "b6",
+   "type": "Display",
+   "x": 260,
+   "y": 310,
+   "params": {
+    "unit": "",
+    "decimals": 0
+   },
+   "label": "Edges counted"
+  },
+  {
+   "id": "b7",
+   "type": "Scope",
+   "x": 460,
+   "y": 200,
+   "params": {
+    "n": 2,
+    "span": 20,
+    "names": "set,measured"
+   },
+   "label": "Set vs measured"
+  },
+  {
+   "id": "b8",
+   "type": "Note",
+   "x": 460,
+   "y": 40,
+   "params": {
+    "text": "WIRING\njumper GPIO18 -> GPIO19\n\nWith a piezo buzzer on GPIO18 (and GND) you hear the tone too."
+   },
+   "w": 300,
+   "h": 100
+  }
+ ],
+ "wires": [
+  {
+   "from": [
+    "b2",
+    0
+   ],
+   "to": [
+    "b3",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b1",
+    0
+   ],
+   "to": [
+    "b3",
+    1
+   ]
+  },
+  {
+   "from": [
+    "b4",
+    0
+   ],
+   "to": [
+    "b5",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b4",
+    1
+   ],
+   "to": [
+    "b6",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b1",
+    0
+   ],
+   "to": [
+    "b7",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b4",
+    0
+   ],
+   "to": [
+    "b7",
+    1
+   ]
+  }
+ ]
+}

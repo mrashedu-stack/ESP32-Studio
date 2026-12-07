@@ -1,0 +1,102 @@
+{
+ "version": 1,
+ "name": "02 Blink the on-board LED",
+ "description": "The 'hello world' of microcontrollers: blinks the blue LED on GPIO2 of an ESP32 DevKit. The slider sets the blink rate. No wiring needed.",
+ "settings": {
+  "mode": "control",
+  "rate": 100,
+  "frame": 0,
+  "duration": 0
+ },
+ "blocks": [
+  {
+   "id": "b1",
+   "type": "Slider",
+   "x": 40,
+   "y": 60,
+   "params": {
+    "min": 0.2,
+    "max": 10,
+    "step": 0.1,
+    "value": 1
+   },
+   "label": "Blink rate (Hz)"
+  },
+  {
+   "id": "b2",
+   "type": "SignalGenerator",
+   "x": 260,
+   "y": 60,
+   "params": {
+    "wave": "pulse",
+    "amplitude": 1,
+    "frequency": 1,
+    "duty": 50
+   },
+   "label": "Square wave"
+  },
+  {
+   "id": "b3",
+   "type": "DigitalOutput",
+   "x": 460,
+   "y": 40,
+   "params": {
+    "pin": 2
+   },
+   "label": "On-board LED"
+  },
+  {
+   "id": "b4",
+   "type": "LED",
+   "x": 460,
+   "y": 120,
+   "params": {
+    "color": "#3b82f6"
+   },
+   "label": "Screen LED"
+  },
+  {
+   "id": "b5",
+   "type": "Note",
+   "x": 40,
+   "y": 200,
+   "params": {
+    "text": "No wiring: GPIO2 is the blue LED on most ESP32 DevKits.\n(ESP32-S3/C3 DevKits have an RGB LED instead - see example 15.)\n\nTry: change the Duty cycle of the Square wave."
+   },
+   "w": 360,
+   "h": 110
+  }
+ ],
+ "wires": [
+  {
+   "from": [
+    "b1",
+    0
+   ],
+   "to": [
+    "b2",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b2",
+    0
+   ],
+   "to": [
+    "b3",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b2",
+    0
+   ],
+   "to": [
+    "b4",
+    0
+   ]
+  }
+ ]
+}

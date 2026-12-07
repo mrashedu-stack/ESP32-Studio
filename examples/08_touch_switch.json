@@ -1,0 +1,127 @@
+{
+ "version": 1,
+ "name": "08 Touch switch",
+ "description": "Capacitive touch: touch a wire, coin or piece of foil on GPIO4 and the on-board LED lights up. The scope shows the raw sensor value dropping when you touch it.",
+ "settings": {
+  "mode": "control",
+  "rate": 50,
+  "frame": 0,
+  "duration": 0
+ },
+ "blocks": [
+  {
+   "id": "b1",
+   "type": "TouchInput",
+   "x": 40,
+   "y": 80,
+   "params": {
+    "pin": 4
+   }
+  },
+  {
+   "id": "b2",
+   "type": "DigitalOutput",
+   "x": 280,
+   "y": 40,
+   "params": {
+    "pin": 2
+   },
+   "label": "On-board LED"
+  },
+  {
+   "id": "b3",
+   "type": "LED",
+   "x": 280,
+   "y": 120,
+   "params": {
+    "color": "#22c55e"
+   },
+   "label": "Touched"
+  },
+  {
+   "id": "b4",
+   "type": "Scope",
+   "x": 280,
+   "y": 210,
+   "params": {
+    "n": 2,
+    "span": 10,
+    "names": "raw,touched x 50"
+   },
+   "label": "Touch sensor"
+  },
+  {
+   "id": "b5",
+   "type": "Gain",
+   "x": 160,
+   "y": 210,
+   "params": {
+    "k": 50
+   },
+   "label": "x 50"
+  },
+  {
+   "id": "b6",
+   "type": "Note",
+   "x": 40,
+   "y": 320,
+   "params": {
+    "text": "WIRING\na wire from GPIO4 to a coin / foil / bare wire end - that's it.\n\nDon't touch it when you press Run (the block learns the untouched value).\nESP32-S2/S3: use GPIO1-14. ESP32-C3 has no touch sensor."
+   },
+   "w": 420,
+   "h": 110
+  }
+ ],
+ "wires": [
+  {
+   "from": [
+    "b1",
+    1
+   ],
+   "to": [
+    "b2",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b1",
+    1
+   ],
+   "to": [
+    "b3",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b1",
+    0
+   ],
+   "to": [
+    "b4",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b1",
+    1
+   ],
+   "to": [
+    "b5",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b5",
+    0
+   ],
+   "to": [
+    "b4",
+    1
+   ]
+  }
+ ]
+}

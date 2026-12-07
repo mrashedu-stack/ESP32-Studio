@@ -1,0 +1,98 @@
+{
+ "version": 1,
+ "name": "17 Chip thermometer and logger",
+ "description": "Reads the ESP32's internal temperature sensor, plots it and logs it to CSV. No wiring - warm the chip with your finger and watch it rise.",
+ "settings": {
+  "mode": "control",
+  "rate": 10,
+  "frame": 0,
+  "duration": 0
+ },
+ "blocks": [
+  {
+   "id": "b1",
+   "type": "ChipTemperature",
+   "x": 40,
+   "y": 80,
+   "params": {}
+  },
+  {
+   "id": "b2",
+   "type": "Display",
+   "x": 260,
+   "y": 30,
+   "params": {
+    "unit": "degC",
+    "decimals": 1
+   },
+   "label": "Chip temperature"
+  },
+  {
+   "id": "b3",
+   "type": "Scope",
+   "x": 260,
+   "y": 120,
+   "params": {
+    "n": 1,
+    "span": 120,
+    "names": "degC"
+   },
+   "label": "Temperature"
+  },
+  {
+   "id": "b4",
+   "type": "ToFile",
+   "x": 260,
+   "y": 220,
+   "params": {
+    "n": 1,
+    "filename": "chip_temperature.csv",
+    "every": 10
+   },
+   "label": "Recorder"
+  },
+  {
+   "id": "b5",
+   "type": "Note",
+   "x": 40,
+   "y": 300,
+   "params": {
+    "text": "The sensor measures the chip itself (it runs warmer than the room). On the original ESP32 the reading is only approximate."
+   },
+   "w": 380,
+   "h": 80
+  }
+ ],
+ "wires": [
+  {
+   "from": [
+    "b1",
+    0
+   ],
+   "to": [
+    "b2",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b1",
+    0
+   ],
+   "to": [
+    "b3",
+    0
+   ]
+  },
+  {
+   "from": [
+    "b1",
+    0
+   ],
+   "to": [
+    "b4",
+    0
+   ]
+  }
+ ]
+}
