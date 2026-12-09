@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ESP32 Studio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23059669'/><rect x='9' y='9' width='14' height='14' rx='2' fill='none' stroke='white' stroke-width='2.4'/></svg>">
+<style>
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+         background: #f1f5f9; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: #0f172a; }
+  form { background: #fff; padding: 28px 30px; border-radius: 12px; width: 320px;
+         box-shadow: 0 6px 24px rgba(15, 23, 42, .12); }
+  h1 { margin: 0 0 4px; font-size: 20px; color: #059669; }
+  p { margin: 0 0 18px; color: #64748b; font-size: 14px; }
+  input[type=password] { width: 100%; box-sizing: border-box; padding: 9px 11px; font-size: 15px;
+         border: 1px solid #cbd5e1; border-radius: 7px; }
+  input[type=password]:focus { outline: 2px solid #05966955; border-color: #059669; }
+  label { display: flex; gap: 7px; align-items: center; margin: 12px 0 16px; font-size: 13px; color: #475569; }
+  button { width: 100%; padding: 9px; font-size: 15px; border: 0; border-radius: 7px;
+         background: #059669; color: #fff; cursor: pointer; }
+  button:disabled { opacity: .6; cursor: wait; }
+  #msg { min-height: 20px; margin-top: 12px; font-size: 13px; color: #b91c1c; }
+</style>
+</head>
+<body>
+<form id="f" autocomplete="off">
+  <h1>ESP32 Studio</h1>
+  <p>This lab tool is password protected.</p>
+  <input type="password" id="pw" placeholder="Password" autofocus>
+  <label><input type="checkbox" id="remember"> Remember on this computer</label>
+  <button id="go">Open</button>
+  <div id="msg"></div>
+</form>
+<script>
+(function () {
+  'use strict';
+  const KEY = 'esp32studio.pw';
+  const $ = (id) => document.getElementById(id);
+  const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json',
+                 py: 'text/plain', md: 'text/plain', ino: 'text/plain', bat: 'text/plain' };
+  const BIN = (v) => v && typeof v === 'object' && v.b64 != null;
+  const body = (v) => BIN(v) ? b64(v.b64) : v;
+  const mime = (p) => (MIME[p.split('.').pop().toLowerCase()] || 'text/plain') + ';charset=utf-8';
+  let bundle = null;
+
+  async function decrypt(pw) {
+    if (!bundle) bundle = await (await fetch('app.bin', { cache: 'no-cache' })).json();
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey(
+      { name: 'PBKDF2', hash: 'SHA-256', salt: b64(bundle.salt), iterations: bundle.iter },
+      base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    const gz = await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv: b64(bundle.iv), additionalData: new TextEncoder().encode(bundle.aad || '') },
+      key, b64(bundle.data));
+    const stream = new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return JSON.parse(await new Response(stream).text()).files;
+  }
+
+  function launch(files) {
+    const baseUrl = new URL('.', location.href);
+    const relOf = (u) => {
+      try {
+        const url = new URL(u, location.href);
+        if (url.origin !== baseUrl.origin || !url.pathname.startsWith(baseUrl.pathname)) return null;
+        const rel = decodeURIComponent(url.pathname.slice(baseUrl.pathname.length));
+        return Object.prototype.hasOwnProperty.call(files, rel) ? rel : null;
+      } catch (e) { return null; }
+    };
+    // App files are served from the decrypted bundle; everything else goes to the network.
+    const netFetch = window.fetch.bind(window);
+    window.fetch = function (input, opt) {
+      const rel = relOf(typeof input === 'string' ? input : (input && input.url) || String(input));
+      if (rel) return Promise.resolve(new Response(body(files[rel]), { status: 200, headers: { 'Content-Type': mime(rel) } }));
+      return netFetch(input, opt);
+    };
+    const inlineJs = (src) => files[src].replace(/<\/script/gi, '<\\/script');
+    let html = files['index.html']
+      .replace(/<link rel="stylesheet" href="([^"]+)">/g, (m, h) => typeof files[h] === 'string' ? '<style>\n' + files[h] + '\n</style>' : m)
+      .replace(/<script src="([^"]+)"><\/script>/g, (m, s) => typeof files[s] === 'string' ? '<script>\n' + inlineJs(s) + '\n<\/script>' : m);
+    document.open();
+    document.write(html);
+    document.close();
+    // Download links to bundled files (e.g. the firmware sketch).
+    document.addEventListener('click', (ev) => {
+      const a = ev.target.closest && ev.target.closest('a[href]');
+      if (!a) return;
+      const rel = relOf(a.getAttribute('href'));
+      if (!rel || rel === 'index.html') return;
+      ev.preventDefault();
+      const url = URL.createObjectURL(new Blob([body(files[rel])], { type: BIN(files[rel]) ? 'application/octet-stream' : mime(rel) }));
+      const t = document.createElement('a');
+      t.href = url; t.download = rel.split('/').pop();
+      document.body.appendChild(t); t.click(); t.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    }, true);
+  }
+
+  async function tryOpen(pw, silent) {
+    $('go').disabled = true; $('msg').textContent = silent ? '' : 'Opening…'; $('msg').style.color = '#475569';
+    try {
+      const files = await decrypt(pw);
+      try {
+        sessionStorage.setItem(KEY, pw);
+        if ($('remember').checked) localStorage.setItem(KEY, pw);
+      } catch (e) { /* storage unavailable */ }
+      launch(files);
+    } catch (e) {
+      try { sessionStorage.removeItem(KEY); localStorage.removeItem(KEY); } catch (e2) { /* ignore */ }
+      $('go').disabled = false;
+      $('msg').style.color = '#b91c1c';
+      $('msg').textContent = (e && e.name === 'OperationError') || silent ? (silent ? '' : 'Wrong password.')
+        : 'Could not open: ' + (e && e.message || e);
+      $('pw').select();
+    }
+  }
+
+  $('f').addEventListener('submit', (ev) => { ev.preventDefault(); if ($('pw').value) tryOpen($('pw').value, false); });
+  let saved = null;
+  try { saved = sessionStorage.getItem(KEY) || localStorage.getItem(KEY); } catch (e) { /* ignore */ }
+  if (saved) { $('remember').checked = !!(function () { try { return localStorage.getItem(KEY); } catch (e) { return null; } })(); tryOpen(saved, true); }
+})();
+</script>
+</body>
+</html>
